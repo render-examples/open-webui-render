@@ -32,6 +32,9 @@ Sign-up is closed once the admin account exists. To add people, go to **Admin Pa
 ## Add models
 
 - **OpenAI:** set `OPENAI_API_KEY` at deploy time, or add it under **Admin Panel > Settings > Connections**.
+
+> [!IMPORTANT]
+> Open WebUI reads settings like `OPENAI_API_KEY` from the environment only on the first deploy, then saves them in the database. After that, changing the variable in the **Environment** tab has no effect. Change these settings in the Admin Panel instead.
 - **Other providers:** add any OpenAI-compatible API under **Connections**, such as OpenRouter, Groq, Together, or a [LiteLLM](https://github.com/render-examples/litellm-render) proxy.
 - **Ollama:** this deploy doesn't include an Ollama server, so the Ollama connection is off (`ENABLE_OLLAMA_API=false`). If you run Ollama elsewhere, turn it back on under **Connections** and enter its URL. Ollama on CPU is slow for anything but small models.
 

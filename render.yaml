@@ -39,8 +39,9 @@ services:
         sync: false
       - key: WEBUI_ADMIN_PASSWORD
         generateValue: true
-      # Optional. You can also add providers later under Admin Panel >
-      # Settings > Connections, including any OpenAI-compatible API.
+      # Optional. Read only on the first deploy, then saved in the database:
+      # to change it later, use Admin Panel > Settings > Connections, where
+      # you can also add any OpenAI-compatible API.
       - key: OPENAI_API_KEY
         sync: false
       # There's no Ollama server in this deploy. Add one under Connections.
