@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+#
+# Open WebUI on Render: https://github.com/open-webui/open-webui
+services:
+  # The chat UI and API. Users, chats, settings, and document embeddings are
+  # stored in Postgres. Uploaded files are stored on the disk.
+  - type: web
+    name: open-webui
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # The local embedding model for document search needs about 1.5 GB.
+    plan: standard
+    region: virginia
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    disk:
+      name: open-webui-data
+      # Not /app/backend/data: the image keeps its embedding and speech models
+      # there, and a disk mounted on top would hide them.
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: DATABASE_URL
+        fromDatabase:
+          name: open-webui-db
+          property: connectionString
+      - key: VECTOR_DB
+        value: pgvector
+      - key: WEBUI_SECRET_KEY
+        generateValue: true
+      # The admin account, created on first startup. Sign-up is then closed;
+      # the admin can invite users or reopen it under Admin Panel > Settings.
+      # Find the generated password in the Environment tab. Changing these
+      # later has no effect: change the password in the app instead.
+      - key: WEBUI_ADMIN_EMAIL
+        sync: false
+      - key: WEBUI_ADMIN_PASSWORD
+        generateValue: true
+      # Optional. You can also add providers later under Admin Panel >
+      # Settings > Connections, including any OpenAI-compatible API.
+      - key: OPENAI_API_KEY
+        sync: false
+      # There's no Ollama server in this deploy. Add one under Connections.
+      - key: ENABLE_OLLAMA_API
+        value: "false"
+
+databases:
+  - name: open-webui-db
+    plan: basic-1gb
+    region: virginia
+    postgresMajorVersion: "17"
+    databaseName: openwebui
+    user: openwebui
+    # Only services in your Render workspace can connect.
+    ipAllowList: []
