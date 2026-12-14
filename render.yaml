@@ -8,7 +8,8 @@ services:
     name: open-webui
     runtime: docker
     dockerfilePath: ./Dockerfile
-    # The local embedding model for document search needs about 1.5 GB.
+    # Uses about 800 MB with the local embedding model loaded. Starter's
+    # 512 MB isn't enough.
     plan: standard
     region: virginia
     healthCheckPath: /health
@@ -31,7 +32,7 @@ services:
       - key: WEBUI_SECRET_KEY
         generateValue: true
       # The admin account, created on first startup. Sign-up is then closed;
-      # the admin can invite users or reopen it under Admin Panel > Settings.
+      # the admin can invite users or reopen it under Admin Panel > Settings > Authentication.
       # Find the generated password in the Environment tab. Changing these
       # later has no effect: change the password in the app instead.
       - key: WEBUI_ADMIN_EMAIL
